@@ -187,7 +187,7 @@ export default function MissionControl({ agentMode, realtimeEnabled }: Props) {
     setAgentStatus("Connecting to the incident agent");
     try {
       const { data } = await getBrowserSupabase()?.auth.getSession() ?? { data: { session: null } };
-      const response = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json", ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}) }, body: JSON.stringify({ focus, messages: nextMessages.map(({ role, content: messageContent }) => ({ role, content: messageContent })) }) });
+      const response = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json", ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}) }, body: JSON.stringify({ focus, mode: realtimeEnabled && !data.session ? "demo" : "auto", messages: nextMessages.map(({ role, content: messageContent }) => ({ role, content: messageContent })) }) });
       if (!response.ok || !response.body) {
         const error = await response.json().catch(() => ({ error: "Could not reach the incident agent." }));
         throw new Error(error.error ?? "Could not reach the incident agent.");
@@ -363,7 +363,7 @@ export default function MissionControl({ agentMode, realtimeEnabled }: Props) {
             </section>
 
             <aside className="copilot-panel panel">
-              <div className="copilot-heading"><div className="copilot-logo"><Sparkles size={17} /></div><div className="copilot-heading-copy"><h2>Incident copilot</h2><span><span className="connection-dot connected" /> {providerNotice ? "DEMO FALLBACK" : agentMode === "live" ? "LIVE MODEL" : "DEMO MODE"} <span className="copilot-heading-dot">·</span> {providerNotice ? "Sample agent" : agentMode === "live" ? "OpenAI" : "Sample agent"}</span></div><button className="small-icon copilot-menu" aria-label="Copilot options" onClick={() => openPanel("Copilot options")}><MoreHorizontal size={16} /></button></div>
+              <div className="copilot-heading"><div className="copilot-logo"><Sparkles size={17} /></div><div className="copilot-heading-copy"><h2>Incident copilot</h2><span><span className="connection-dot connected" /> {providerNotice ? "DEMO FALLBACK" : realtimeEnabled && !session ? "DEMO MODE" : agentMode === "live" ? "LIVE MODEL" : "DEMO MODE"} <span className="copilot-heading-dot">·</span> {providerNotice || (realtimeEnabled && !session) ? "Sample agent" : agentMode === "live" ? "OpenAI" : "Sample agent"}</span></div><button className="small-icon copilot-menu" aria-label="Copilot options" onClick={() => openPanel("Copilot options")}><MoreHorizontal size={16} /></button></div>
               <div className="copilot-context"><span className="context-incident"><AlertCircle size={12} /> INC-2471</span><span>Using incident signals + {agentMode === "live" ? "3 tools" : "sample playbooks"}</span><button title="Read-only data is used as context" onClick={() => openPanel("Context")}><CircleHelp size={12} /></button></div>
               <div className="chat-stream" aria-live="polite">
                 {messages.map((message) => <div className={`chat-message ${message.role === "user" ? "user-message" : "assistant-message"}`} key={message.id}>

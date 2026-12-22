@@ -82,7 +82,7 @@ export async function POST(request: Request) {
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 64_000) return Response.json({ error: "Chat request is too large." }, { status: 413 });
 
-  let body: { messages?: unknown; focus?: unknown };
+  let body: { messages?: unknown; focus?: unknown; mode?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.OPENAI_API_KEY;
   const model = process.env.OPENAI_MODEL;
-  if (!apiKey || !model) {
+  if (body.mode === "demo" || !apiKey || !model) {
     return new Response(demoStream(latestPrompt), {
       headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", Connection: "keep-alive" },
     });
