@@ -1,0 +1,16 @@
+node_modules/
+.npm-cache/
+.next/
+out/
+.vercel/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+*-LAPTOP-*.mjs
+*-LAPTOP-*.ts
+*-LAPTOP-*.json
+*-LAPTOP-*.md
+*.tsbuildinfo
+next-env.d.ts
+AGENTS.md

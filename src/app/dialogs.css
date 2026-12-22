@@ -1,0 +1,42 @@
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #03090dc9;
+  backdrop-filter: blur(4px);
+}
+.account-dialog, .workspace-dialog {
+  position: relative;
+  width: min(100%, 400px);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 26px;
+  border: 1px solid #30404b;
+  border-radius: 12px;
+  background: #121c25;
+  color: #dce6eb;
+  box-shadow: 0 16px 70px #0008;
+}
+.dialog-close { position: absolute; top: 16px; right: 16px; border: 0; background: transparent; color: #a3b2bc; }
+.dialog-symbol { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 9px; background: #18382d; color: #76dcad; }
+.account-dialog h2, .workspace-dialog h2 { margin: 15px 0 8px; font-size: 22px; color: #edf5f8; }
+.account-dialog p, .workspace-dialog p { color: #a6b5bf; font-size: 13px; line-height: 1.5; }
+.account-dialog form { display: grid; gap: 12px; margin-top: 17px; }
+.account-dialog label { display: grid; gap: 6px; font-size: 12px; color: #bdcbd3; }
+.account-dialog input, .workspace-dialog input { width: 100%; border: 1px solid #34444f; border-radius: 6px; padding: 10px; background: #0c151c; color: #e4edf0; font: inherit; }
+.dialog-primary { width: 100%; padding: 10px; margin-top: 8px; border: 0; border-radius: 6px; background: #60d4a1; color: #10251a; font-weight: 700; }
+.dialog-primary:disabled { opacity: .5; cursor: not-allowed; }
+.dialog-link { margin-top: 15px; padding: 0; border: 0; background: transparent; color: #77d9ae; font-size: 12px; }
+.account-dialog .dialog-notice { padding: 9px; border: 1px solid #665337; border-radius: 6px; color: #e5c48c; background: #292317; }
+.workspace-dialog ul { padding-left: 18px; font-size: 13px; line-height: 1.65; }
+.workspace-dialog button.dialog-entry { display: block; text-align: left; width: 100%; margin-top: 8px; padding: 9px; background: #182630; border: 1px solid #30404b; border-radius: 6px; color: #dce6eb; }
+.dialog-detail { margin-top: 12px; padding: 10px; border: 1px solid #2d3c46; border-radius: 7px; }
+.dialog-detail strong { font-size: 13px; }
+.workspace-dialog form { display: grid; gap: 8px; }
+.top-account-link { margin: 0; white-space: nowrap; }
+.top-signup { padding: 6px 9px; border: 1px solid #315b48; border-radius: 5px; background: #17382b; color: #83dfb5; font-size: 10px; white-space: nowrap; }
+button.top-avatar { border: 0; cursor: pointer; }
+@media (max-width: 520px) { .topbar-actions .top-icon { display: none; } .top-signup { font-size: 9px; padding: 5px; } }
