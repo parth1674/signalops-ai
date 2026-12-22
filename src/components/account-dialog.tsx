@@ -51,7 +51,7 @@ export function AccountDialog({ mode, setMode, session }: {
     setNotice("");
     try {
       const result = mode === "signup"
-        ? await client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin } })
+        ? await client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL || window.location.origin } })
         : await client.auth.signInWithPassword({ email: email.trim(), password });
       if (result.error) throw result.error;
       setPassword("");

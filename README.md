@@ -48,10 +48,12 @@ Add these values to `.env.local`:
 
 ```dotenv
 OPENAI_API_KEY=your-server-side-api-key
-OPENAI_MODEL=gpt-5
+OPENAI_MODEL=gpt-4.1-mini
 ```
 
 Restart the app. The dashboard switches to `LIVE MODEL`. The route uses the model only on the server and provides three read-only tools: `inspect_metrics`, `get_recent_deploy`, and `search_runbooks`. The model cannot execute the suggested production action. Never prefix these secrets with `NEXT_PUBLIC_`.
+
+The investigation lab lets you select a hypothesis, track checks, and send its context to the copilot. If the provider rejects a request, the dashboard displays a reason and streams a clearly labeled local sample response. Live reasoning requires an available model and funded API billing.
 
 In production, also set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Without them, the live model and webhook routes return `503` rather than accepting unmetered requests. The current limits are 12 agent requests and 60 webhook requests per minute per forwarded client IP.
 
@@ -79,6 +81,8 @@ The endpoint validates its bearer token and event schema, stores the event using
 2. Import that repository into Vercel and select the project root.
 3. Add `OPENAI_API_KEY`, `OPENAI_MODEL`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN` in Vercel project environment variables to enable the live model. Add the three Supabase server/public settings plus `INGEST_WEBHOOK_SECRET` if enabling real-time ingestion.
 4. Deploy. GitHub Actions runs lint and a production build on pushes to `main` and pull requests. Use `npm ci` for reproducible installs.
+
+Set `NEXT_PUBLIC_SITE_URL` to the deployed HTTPS origin in Vercel. In Supabase Authentication → URL Configuration, set Site URL to the same origin and add it to Redirect URLs. Keep localhost as an additional development redirect if needed. GitHub stores the source and does not host the Next.js server.
 
 This project uses the [Next.js App Router](https://nextjs.org/docs/app), the AI SDK's [server-side tool calling](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling), [Supabase Realtime](https://supabase.com/docs/guides/realtime), and [Vercel streaming route handlers](https://vercel.com/docs/functions/streaming-functions). Run the same production build locally first with `npm run build`.
 

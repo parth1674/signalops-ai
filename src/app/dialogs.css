@@ -40,3 +40,20 @@
 .top-signup { padding: 6px 9px; border: 1px solid #315b48; border-radius: 5px; background: #17382b; color: #83dfb5; font-size: 10px; white-space: nowrap; }
 button.top-avatar { border: 0; cursor: pointer; }
 @media (max-width: 520px) { .topbar-actions .top-icon { display: none; } .top-signup { font-size: 9px; padding: 5px; } }
+.investigation-board { margin-top: 15px; padding: 15px; }
+.investigation-heading { display: flex; align-items: center; gap: 10px; }
+.investigation-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 7px; color: #9cbaff; background: #202c43; border: 1px solid #344968; }
+.investigation-heading h2 { margin: 0; font-size: 14px; color: #e0eaf0; }
+.investigation-heading p, .investigation-evidence { margin: 4px 0 0; color: #91a4b0; font-size: 11px; }
+.investigation-progress { margin-left: auto; color: #82d6b0; font-size: 11px; }
+.hypothesis-tabs, .investigation-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.hypothesis-tabs button, .investigation-actions button { border: 1px solid #34424d; border-radius: 6px; background: #17222b; color: #adbdc7; padding: 6px 10px; font-size: 11px; }
+.hypothesis-tabs button[aria-pressed="true"] { background: #18372d; border-color: #3d745b; color: #8ce2b8; }
+.investigation-evidence { margin-top: 10px; }
+.investigation-checks { display: flex; flex-wrap: wrap; gap: 8px 17px; margin-top: 10px; }
+.investigation-checks label { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #b9c6ce; cursor: pointer; }
+.investigation-checks input { accent-color: #60d4a1; }
+.investigation-actions button { display: flex; align-items: center; gap: 5px; }
+.investigation-actions button:first-child { background: #1b3c30; color: #8ce2b8; border-color: #3b7258; }
+.investigation-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.provider-notice { margin-top: 12px; display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #745932; border-radius: 7px; background: #2b241b; color: #efca88; font-size: 12px; }

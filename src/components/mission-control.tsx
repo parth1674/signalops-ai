@@ -12,6 +12,7 @@ import { initialEvents, runbooks, type IncidentEvent } from "@/lib/demo-data";
 import { AccountDialog, useSignalAccount, type AccountMode } from "@/components/account-dialog";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 import { createPortal } from "react-dom";
+import { InvestigationBoard, type HypothesisId } from "@/components/investigation-board";
 
 type Props = { agentMode: "live" | "demo"; realtimeEnabled: boolean };
 type AgentTool = { name: string; label: string; state: "running" | "complete" };
@@ -70,6 +71,8 @@ export default function MissionControl({ agentMode, realtimeEnabled }: Props) {
   const [onCallName, setOnCallName] = useState("");
   const [extraOnCall, setExtraOnCall] = useState("");
   const [feedPaused, setFeedPaused] = useState(false);
+  const [focus, setFocus] = useState<HypothesisId>("deploy");
+  const [providerNotice, setProviderNotice] = useState("");
   const [lastSignal, setLastSignal] = useState("4s ago");
   const [approvalState, setApprovalState] = useState<"pending" | "approved" | "dismissed">("pending");
   const [isResolved, setIsResolved] = useState(false);
@@ -134,6 +137,11 @@ export default function MissionControl({ agentMode, realtimeEnabled }: Props) {
   }, [toast]);
 
   function onStreamEvent(eventName: string, payload: Record<string, unknown>, assistantId: string) {
+    if (eventName === "fallback") {
+      const message = String(payload.message ?? "Live AI is unavailable.");
+      setProviderNotice(message);
+      setMessages((current) => current.map((item) => item.id === assistantId ? { ...item, content: `${item.content}${message} Showing a local sample response.\n\n` } : item));
+    }
     if (eventName === "status") setAgentStatus(String(payload.message ?? "Agent is working"));
     if (eventName === "delta") {
       const addition = String(payload.text ?? "");
@@ -160,6 +168,7 @@ export default function MissionControl({ agentMode, realtimeEnabled }: Props) {
       setMessages((current) => current.map((item) => item.id === assistantId ? { ...item, content: item.content ? `${item.content}\n\nI hit an error: ${message}` : `I hit an error: ${message}` } : item));
     }
     if (eventName === "done") {
+      if (payload.mode === "live") setProviderNotice("");
       setIsStreaming(false);
       setAgentStatus(payload.mode === "demo" ? "Demo response complete · connect a model for live reasoning" : "Analysis complete · no production actions taken");
     }
@@ -178,7 +187,7 @@ export default function MissionControl({ agentMode, realtimeEnabled }: Props) {
     setAgentStatus("Connecting to the incident agent");
     try {
       const { data } = await getBrowserSupabase()?.auth.getSession() ?? { data: { session: null } };
-      const response = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json", ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}) }, body: JSON.stringify({ messages: nextMessages.map(({ role, content: messageContent }) => ({ role, content: messageContent })) }) });
+      const response = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json", ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}) }, body: JSON.stringify({ focus, messages: nextMessages.map(({ role, content: messageContent }) => ({ role, content: messageContent })) }) });
       if (!response.ok || !response.body) {
         const error = await response.json().catch(() => ({ error: "Could not reach the incident agent." }));
         throw new Error(error.error ?? "Could not reach the incident agent.");
@@ -340,6 +349,8 @@ export default function MissionControl({ agentMode, realtimeEnabled }: Props) {
             <article className="metric-card metric-pods"><div className="metric-head"><span>HEALTHY PODS</span><span className="metric-period"><span className="pod-live-dot" /> LIVE</span></div><div className="metric-value-line"><span className="metric-number">3<small> / 12</small></span><span className="metric-change bad"><ArrowDownRight size={13} /> 75%</span></div><div className="pods-visual">{Array.from({ length: 12 }, (_, i) => <i className={i < 3 ? "pod-ok" : i < 5 ? "pod-warn" : "pod-down"} key={i} />)}</div><div className="metric-foot"><span className="metric-foot-dot green-dot" /> Deployment <strong>v2.18.0</strong></div></article>
           </div>
 
+          <InvestigationBoard focus={focus} setFocus={setFocus} ask={(question) => void sendMessage(question)} busy={isStreaming} />
+          {providerNotice ? <div className="provider-notice" role="status"><AlertCircle size={15} /> {providerNotice} Showing sample responses until live AI succeeds.</div> : null}
           <div className="work-grid">
             <section className="timeline-panel panel" id="timeline">
               <div className="panel-heading"><div><div className="panel-title-line"><h2>Incident timeline</h2><span className="event-count">{events.length}</span></div><p>Signals, deployments, and agent activity</p></div><div className="timeline-controls"><label className="filter-select"><Activity size={13} /><select value={activeFilter} onChange={(event) => setActiveFilter(event.target.value)} aria-label="Filter incident timeline"><option>All events</option><option>Monitor</option><option>Deploys</option><option>Agent &amp; people</option></select><ChevronDown size={12} /></label><button className="small-icon" aria-label="Timeline options" onClick={() => openPanel("Timeline options")}><MoreHorizontal size={16} /></button></div></div>
@@ -352,7 +363,7 @@ export default function MissionControl({ agentMode, realtimeEnabled }: Props) {
             </section>
 
             <aside className="copilot-panel panel">
-              <div className="copilot-heading"><div className="copilot-logo"><Sparkles size={17} /></div><div className="copilot-heading-copy"><h2>Incident copilot</h2><span><span className="connection-dot connected" /> {agentMode === "live" ? "LIVE MODEL" : "DEMO MODE"} <span className="copilot-heading-dot">·</span> {agentMode === "live" ? "OpenAI" : "Sample agent"}</span></div><button className="small-icon copilot-menu" aria-label="Copilot options" onClick={() => openPanel("Copilot options")}><MoreHorizontal size={16} /></button></div>
+              <div className="copilot-heading"><div className="copilot-logo"><Sparkles size={17} /></div><div className="copilot-heading-copy"><h2>Incident copilot</h2><span><span className="connection-dot connected" /> {providerNotice ? "DEMO FALLBACK" : agentMode === "live" ? "LIVE MODEL" : "DEMO MODE"} <span className="copilot-heading-dot">·</span> {providerNotice ? "Sample agent" : agentMode === "live" ? "OpenAI" : "Sample agent"}</span></div><button className="small-icon copilot-menu" aria-label="Copilot options" onClick={() => openPanel("Copilot options")}><MoreHorizontal size={16} /></button></div>
               <div className="copilot-context"><span className="context-incident"><AlertCircle size={12} /> INC-2471</span><span>Using incident signals + {agentMode === "live" ? "3 tools" : "sample playbooks"}</span><button title="Read-only data is used as context" onClick={() => openPanel("Context")}><CircleHelp size={12} /></button></div>
               <div className="chat-stream" aria-live="polite">
                 {messages.map((message) => <div className={`chat-message ${message.role === "user" ? "user-message" : "assistant-message"}`} key={message.id}>

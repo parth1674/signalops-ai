@@ -62,10 +62,12 @@ OpenAI API key alag service ki hai. ChatGPT subscription API usage cover nahi ka
 
 ```dotenv
 OPENAI_API_KEY=YOUR_OPENAI_API_KEY
-OPENAI_MODEL=gpt-5
+OPENAI_MODEL=gpt-4.1-mini
 ```
 
 Account par model available hona chahiye. Agar key nahi hai ya kharcha avoid karna hai, values blank rakho aur demo mode use karo. Live agent sample metrics, deploy aur runbooks ko read-only tools se inspect karta hai. Production changes execute nahi karta.
+
+`credit_balance_exhausted` ya quota error par [OpenAI API billing](https://platform.openai.com/settings/organization/billing) check karo. API credits purchase karna tumhara decision hai. Provider unavailable ho toh dashboard local sample response dikhata hai. Investigation lab mein hypothesis select karke checks mark karo aur Ask copilot dabao.
 
 ## 4. Upstash rate limiting
 
@@ -85,6 +87,15 @@ Token server-only rakho. Local development mein Upstash ki zaroorat nahi hai. Pr
 3. **Environment Variables** mein production ke liye upar wale values add karo. Demo-only deploy ke liye keys optional hain. Live AI ke liye `OPENAI_API_KEY`, `OPENAI_MODEL` aur dono Upstash variables chahiye. Realtime ke liye Supabase URL, publishable key, secret key aur webhook token add karo aur SQL pehle run karo.
 4. **Deploy** dabao. Deployment URL kholo aur copilot, timeline aur connection status test karo. Env values badalne ke baad redeploy karo. `NEXT_PUBLIC_` values build ke waqt browser bundle mein aati hain.
 5. [Vercel pricing](https://vercel.com/pricing) check karo. Hobby personal/non-commercial use ke liye free tier deta hai, limits apply hoti hain. Commercial use aur higher usage ke liye plan terms check karo.
+
+### Phone se email confirmation
+
+1. Vercel deployment ka HTTPS URL copy karo, jaise `https://your-project.vercel.app`.
+2. Vercel Environment Variables mein `NEXT_PUBLIC_SITE_URL` ko isi origin par set karo aur redeploy karo.
+3. Supabase → Authentication → URL Configuration mein **Site URL** isi HTTPS origin par set karo. **Redirect URLs** mein bhi exact origin add karo. Local testing ke liye `http://localhost:3000` alag entry mein rakh sakte ho.
+4. Ab deployed website se create account karke naya confirmation email check karo. Purane email ka link purane redirect par ja sakta hai. Phone par `localhost` phone ko hi refer karta hai.
+
+[Supabase redirect guide](https://supabase.com/docs/guides/auth/redirect-urls) mein URL configuration ki details hain.
 
 Public live AI endpoint se API costs aa sakti hain. Rate limiting ke saath provider budgets monitor karo. Real customer incidents ke liye authentication, workspace authorization aur private data policies add karni hongi. Sample public feed mein private data mat bhejo.
 
